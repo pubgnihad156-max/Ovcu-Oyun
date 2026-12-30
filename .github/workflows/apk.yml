@@ -14,18 +14,30 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - name: Layihe
+      - name: APK
         run: |
-          mkdir app
+          mkdir -p ~/.android app
+          cp debug.keystore ~/.android/debug.keystore
           cp ovcu.js app/main.js
           cd app
           echo '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><style>html,body{margin:0;overflow:hidden;background:#000}</style></head><body><script type="module" src="/main.js"></script></body></html>' > index.html
           echo '{"name":"ovcu","version":"1.0.0","private":true}' > package.json
           echo '{"appId":"az.pixelgames.ovcu","appName":"Ovcu","webDir":"dist","android":{"allowMixedContent":true}}' > capacitor.config.json
-          npm i three@0.188.0 vite@8 @capacitor/core@7 @capacitor/android@7
+          npm i three@0.188.0 vite@8 @capacitor/core@7 @capacitor/android@7 @capgo/capacitor-social-login@7
           npm i -D @capacitor/cli@7
           npx vite build
           npx cap add android
+          R=android/app/src/main/res
+          for p in mdpi:48:108 hdpi:72:162 xhdpi:96:216 xxhdpi:144:324 xxxhdpi:192:432; do
+            IFS=: read d a b <<< "$p"
+            convert ../icon.png -resize ${a}x${a} $R/mipmap-$d/ic_launcher.png
+            convert ../icon.png -resize ${a}x${a} $R/mipmap-$d/ic_launcher_round.png
+            convert ../icon.png -resize ${b}x${b} $R/mipmap-$d/ic_launcher_foreground.png
+          done
+          for f in $(find $R -name splash.png); do
+            S=$(identify -format %wx%h $f)
+            convert ../icon.png -resize 300x300 -background black -gravity center -extent $S $f
+          done
           M=android/app/src/main/AndroidManifest.xml
           sed -i 's/<activity/<activity android:screenOrientation="sensorLandscape"/' $M
           sed -i 's/<application/<application android:usesCleartextTraffic="true"/' $M
