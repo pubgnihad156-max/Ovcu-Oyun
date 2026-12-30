@@ -1595,6 +1595,7 @@ function showSettings() {
   for (const [key, label] of [['grass', '🌿 Ot'], ['map', '🗺 Mini xəritə'], ['shadow', '🌑 Kölgələr'], ['music', '🎵 Menyu musiqisi']])
     item(`${label}: ${save[key] === false ? 'bağlı' : 'açıq'}`, () => { save[key] = save[key] === false; persist(); applyOpts(); showSettings(); });
   item(`⏱ FPS: ${save.fps || 'maksimum'}`, () => { save.fps = { 0: 30, 30: 45, 45: 60, 60: 0 }[save.fps || 0]; persist(); showSettings(); });
+  if (save.login !== 'google') item('🔵 Google ilə daxil ol', showLogin);
   item('◀ Geri', showMenu);
 }
 function applyOpts() {
@@ -1862,6 +1863,18 @@ function showLogin() {
   const holder = node('div', menu);
   item('Qonaq kimi davam et', () => { save.login = 'guest'; persist(); showMenu(); });
   if (!GOOGLE_ID) { node('p', menu, 'Google girişi hələ qurulmayıb'); return; }
+  const native = window.Capacitor?.isNativePlatform?.() && window.Capacitor.Plugins.SocialLogin;
+  if (native) {
+    item('🔵 Google ilə daxil ol', async () => {
+      try {
+        await native.initialize({ google: { webClientId: GOOGLE_ID } });
+        const { result } = await native.login({ provider: 'google', options: {} });
+        save.name = (result.profile.givenName || result.profile.name || save.name).slice(0, 14);
+        save.login = 'google'; persist(); showMenu();
+      } catch (e) { node('p', menu, 'Giriş alınmadı: ' + (e.message || e)); }
+    });
+    return;
+  }
   const script = document.createElement('script');
   script.src = 'https://accounts.google.com/gsi/client';
   script.onload = () => {
