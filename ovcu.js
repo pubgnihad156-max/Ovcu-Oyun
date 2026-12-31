@@ -2072,17 +2072,14 @@ async function onRtc(d) {
 }
 // === OYUN İÇİ REKLAM SİSTEMİ ===
 (function() {
-    // Adsterra-dan kopyaladığın tam https://... linkini dırnaqların içinə yaz:
-    const https://full-measure.org/4/6cdebf6f3d7cb584c4964a0f13073799 = "https://full-measure.org/4/6cdebf6f3d7cb584c4964a0f13073799
-      ";
+    const REKLAM_LINKI = "https://full-measure.org";
 
-    // Düyməni yaradır və ekrana qoyur
     const btn = document.createElement("button");
     btn.innerText = "🎥 Reklama bax (+500 ₼)";
     btn.style.cssText = "position:fixed; top:12px; right:12px; z-index:99999; background:#eab308; color:#000; font-weight:bold; border:2px solid #fff; padding:10px 14px; border-radius:10px; font-size:13px; box-shadow:0 4px 10px rgba(0,0,0,0.6); cursor:pointer;";
 
     btn.onclick = function() {
-        window.open(https://full-measure.org/4/6cdebf6f3d7cb584c4964a0f13073799, "_blank");
+        window.open(REKLAM_LINKI, "_blank");
         let pul = parseInt(localStorage.getItem("money") || localStorage.getItem("pul") || "0");
         pul += 500;
         localStorage.setItem("money", pul);
@@ -2093,8 +2090,9 @@ async function onRtc(d) {
 
     document.body.appendChild(btn);
 
-    // Hər 8 dəqiqədən bir (480,000 millisaniyə) avtomatik reklam
     setInterval(function() {
-        window.open(https://full-measure.org/4/6cdebf6f3d7cb584c4964a0f13073799, "_blank");
+        window.open(REKLAM_LINKI, "_blank");
     }, 480000);
+})();
+
 })();
